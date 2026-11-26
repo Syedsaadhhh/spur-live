@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pitch sessions and battlecards
+    match /sessions/{sessionId} {
+      allow read, write: if true; // In test mode during hackathon demonstration
+
+      match /battlecards/{battlecardId} {
+        allow read, write: if true;
+      }
+
+      match /memos/{memoId} {
+        allow read, write: if true;
+      }
+
+      match /telemetry/{telemetryId} {
+        allow read, write: if true;
+      }
+    }
+  }
+}
