@@ -24,6 +24,21 @@ Spur solves this with a **true Hybrid AI architecture**:
 
 ---
 
+## 🎨 Design Philosophy & Mobbin References
+Spur's high-contrast presentation cockpit was modeled directly after flagship production telemetry and analytics tools curated on Mobbin Pro:
+- **[Vercel Analytics](https://mobbin.com/screens/900542f7-c157-4445-8f88-d79dca719c7a)**: Minimalist card architecture and dark-mode high-legibility telemetry meters.
+- **[Mintlify](https://mobbin.com/screens/03b084b9-d5ed-41be-a9ca-43445af854f2)**: Categorized severity pills and structured technical hierarchy.
+- **[Posh Metrics](https://mobbin.com/screens/a5dfb295-302e-4298-83e0-d78a646e2c15)**: WPM cadence color grading and visual alerts.
+- **[Vapi Realtime Boards](https://mobbin.com/screens/37b72241-caf3-45a1-817c-40945bfa1214)**: Side-by-side teleprompter stream paired with real-time streaming battlecards.
+
+---
+
+## 🛡️ Verification & Review Cycles
+- Backend Review: documented in [`REVIEW_BACKEND.md`](./REVIEW_BACKEND.md)
+- Frontend UI/UX Audit: documented in [`REVIEW_FRONTEND.md`](./REVIEW_FRONTEND.md)
+
+---
+
 ## 🚀 Quickstart
 ```bash
 # Clone the repository
