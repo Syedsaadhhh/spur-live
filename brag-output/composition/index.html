@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #020617;
+        --card-bg: rgba(15, 23, 42, 0.85);
+        --ink: #f8fafc;
+        --muted: #94a3b8;
+        --amber: #f59e0b;
+        --emerald: #10b981;
+        --cyan: #06b6d4;
+        --rose: #f43f5e;
+        --purple: #a855f7;
+        --font-main: 'Plus Jakarta Sans', sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html, body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+        font-family: var(--font-main);
+        color: var(--ink);
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: radial-gradient(circle at 50% 20%, rgba(245, 158, 11, 0.12) 0%, rgba(2, 6, 23, 1) 75%);
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+      }
+      
+      /* Glass Card Tokens */
+      .glass-card {
+        background: var(--card-bg);
+        border: 1px solid rgba(51, 65, 85, 0.6);
+        border-radius: 24px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      }
+
+      /* Scene 1: Hook */
+      .hook-badge {
+        font-family: var(--font-mono);
+        color: var(--amber);
+        background: rgba(245, 158, 11, 0.12);
+        border: 1px solid rgba(245, 158, 11, 0.3);
+        padding: 8px 20px;
+        border-radius: 9999px;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin-bottom: 24px;
+      }
+      .hook-title {
+        font-size: 84px;
+        font-weight: 800;
+        text-align: center;
+        line-height: 1.05;
+        letter-spacing: -0.04em;
+        max-width: 1300px;
+      }
+      .hook-subtitle {
+        font-size: 32px;
+        color: var(--muted);
+        margin-top: 24px;
+        text-align: center;
+      }
+
+      /* Scene 2: Product Showcase */
+      .cockpit-preview {
+        width: 1540px;
+        height: 820px;
+        padding: 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+      .cockpit-nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(51, 65, 85, 0.6);
+        padding-bottom: 20px;
+      }
+      .cockpit-brand {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .logo-box {
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #f59e0b, #fbbf24);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        color: #020617;
+        font-weight: 800;
+      }
+      .brand-title {
+        font-size: 32px;
+        font-weight: 800;
+      }
+      .nav-pills {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .pill {
+        font-family: var(--font-mono);
+        font-size: 14px;
+        padding: 8px 16px;
+        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.8);
+        border: 1px solid rgba(51, 65, 85, 0.6);
+      }
+
+      /* KPI Bar */
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+      }
+      .kpi-card {
+        padding: 20px;
+        border-radius: 18px;
+        background: rgba(2, 6, 23, 0.6);
+        border: 1px solid rgba(51, 65, 85, 0.5);
+      }
+      .kpi-label {
+        font-size: 14px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+      .kpi-value {
+        font-size: 44px;
+        font-weight: 800;
+        font-family: var(--font-mono);
+        margin: 8px 0;
+      }
+      .kpi-sub {
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      /* Split Screen Content */
+      .split-stage {
+        display: grid;
+        grid-template-columns: 5fr 7fr;
+        gap: 24px;
+        flex: 1;
+      }
+      .stage-card {
+        border-radius: 20px;
+        padding: 24px;
+        background: rgba(2, 6, 23, 0.6);
+        border: 1px solid rgba(51, 65, 85, 0.5);
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Audio Waveform */
+      .wave-container {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: 48px;
+        margin: 16px 0;
+      }
+      .wave-bar {
+        flex: 1;
+        background: linear-gradient(to top, #f59e0b, #10b981);
+        border-radius: 4px;
+        height: 20px;
+      }
+
+      /* Battlecard */
+      .battlecard-item {
+        background: rgba(15, 23, 42, 0.95);
+        border: 1px solid rgba(168, 85, 247, 0.4);
+        border-radius: 18px;
+        padding: 20px;
+        margin-top: 12px;
+      }
+      .bc-badge {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 14px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 6px;
+        background: rgba(168, 85, 247, 0.15);
+        color: #d8b4fe;
+        border: 1px solid rgba(168, 85, 247, 0.4);
+      }
+
+      /* Outro Scene */
+      .cta-title {
+        font-size: 76px;
+        font-weight: 800;
+        text-align: center;
+        margin-bottom: 24px;
+      }
+      .url-badge {
+        font-family: var(--font-mono);
+        font-size: 28px;
+        color: var(--amber);
+        background: rgba(245, 158, 11, 0.12);
+        border: 1px solid rgba(245, 158, 11, 0.4);
+        padding: 16px 40px;
+        border-radius: 16px;
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="75"
+      data-width="1920"
+      data-height="1080"
+    >
+      
+      <!-- Audio Track -->
+      <audio
+        id="bg-music"
+        src="assets/music/happy-beats-business-moves-vol-1-by-ende-dot-app.mp3"
+        data-start="0"
+        data-duration="75"
+      ></audio>
+
+      <!-- Scene 1: The Problem / The Hook (0 - 14s) -->
+      <div id="scene-hook" class="clip" data-start="0" data-duration="14" data-track-index="0">
+        <div class="hook-badge" id="hook-badge">#BuildHybridAI 2026 Showcase</div>
+        <h1 class="hook-title" id="hook-title">
+          Pitching is high-stakes cognitive multitasking.<br>
+          <span style="color: var(--amber)">Most founders lose the room in 2 minutes.</span>
+        </h1>
+        <p class="hook-subtitle" id="hook-sub">
+          Speech anxiety, erratic cadence, filler words, and unexpected adversarial judge objections.
+        </p>
+      </div>
+
+      <!-- Scene 2: The Solution / Spur Cockpit Reveal (14 - 38s) -->
+      <div id="scene-cockpit" class="clip" data-start="14" data-duration="24" data-track-index="0" style="opacity: 0;">
+        <div class="cockpit-preview glass-card" id="cockpit-card">
+          
+          <div class="cockpit-nav">
+            <div class="cockpit-brand">
+              <div class="logo-box">⚡</div>
+              <div>
+                <div class="brand-title">Spur</div>
+                <div style="font-size: 14px; color: var(--muted)">Real-Time Hybrid AI Pitch Co-Pilot</div>
+              </div>
+            </div>
+            <div class="nav-pills">
+              <div class="pill" style="color: var(--emerald); border-color: rgba(16, 185, 129, 0.4)">
+                ● Gemini Nano (Edge) & Cloud Gemini 2.5
+              </div>
+              <div class="pill" style="color: var(--cyan); border-color: rgba(6, 182, 212, 0.4)">
+                App Check Attested
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Strip -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Pacing Cadence</div>
+              <div class="kpi-value" style="color: var(--emerald)">142 <span style="font-size: 18px; color: var(--muted)">WPM</span></div>
+              <div class="kpi-sub" style="color: var(--emerald)">✓ Optimal Cadence Zone</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Filler Words</div>
+              <div class="kpi-value" style="color: var(--amber)">1 <span style="font-size: 18px; color: var(--muted)">detected</span></div>
+              <div class="kpi-sub" style="color: var(--muted)">"literally": 1</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Clarity Index</div>
+              <div class="kpi-value">96 <span style="font-size: 18px; color: var(--muted)">/ 100</span></div>
+              <div class="kpi-sub" style="color: var(--emerald)">Executive Delivery</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Edge Audio Latency</div>
+              <div class="kpi-value" style="color: var(--cyan)">12 <span style="font-size: 18px; color: var(--muted)">ms</span></div>
+              <div class="kpi-sub" style="color: var(--cyan)">Sub-100ms Local Pipeline</div>
+            </div>
+          </div>
+
+          <!-- Split Stage -->
+          <div class="split-stage">
+            <div class="stage-card">
+              <div style="font-size: 16px; font-weight: 700; color: var(--ink)">Live Speech Stream</div>
+              <div class="wave-container" id="wave-bars">
+                <!-- 20 wave bars -->
+                <div class="wave-bar" style="height: 24px"></div>
+                <div class="wave-bar" style="height: 42px"></div>
+                <div class="wave-bar" style="height: 18px"></div>
+                <div class="wave-bar" style="height: 38px"></div>
+                <div class="wave-bar" style="height: 48px"></div>
+                <div class="wave-bar" style="height: 28px"></div>
+                <div class="wave-bar" style="height: 34px"></div>
+                <div class="wave-bar" style="height: 44px"></div>
+                <div class="wave-bar" style="height: 16px"></div>
+                <div class="wave-bar" style="height: 36px"></div>
+                <div class="wave-bar" style="height: 40px"></div>
+                <div class="wave-bar" style="height: 22px"></div>
+              </div>
+              <div style="font-size: 18px; line-height: 1.5; color: #cbd5e1; margin-top: 12px; font-weight: 500">
+                "We are building Spur using Firebase AI Logic. Our unit economics show an 82% gross margin, and our edge architecture eliminates server latency."
+              </div>
+            </div>
+
+            <div class="stage-card" id="battlecard-box">
+              <div style="display: flex; justify-content: space-between; align-items: center">
+                <div style="font-size: 16px; font-weight: 700; color: var(--purple)">Adversarial Judge Battlecard</div>
+                <div class="pill" style="font-size: 11px; color: var(--cyan)">Firebase AI Logic • 320ms</div>
+              </div>
+              <div class="battlecard-item">
+                <div class="bc-badge">UNIT_ECONOMICS • CRITICAL</div>
+                <div style="font-size: 20px; font-weight: 800; color: var(--ink); margin: 12px 0">
+                  "How do your gross margins hold up once audio pipeline and cloud model inference costs scale to 100k MAU?"
+                </div>
+                <div style="padding: 14px; border-radius: 12px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); font-size: 15px; color: #a7f3d0">
+                  <strong>Suggested Defense:</strong> Our edge architecture runs cadence heuristics and Chrome Prompt API on-device, keeping cloud inference under $0.002 per session.
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Scene 3: The Architecture Breakdown (38 - 56s) -->
+      <div id="scene-arch" class="clip" data-start="38" data-duration="18" data-track-index="0" style="opacity: 0;">
+        <div style="text-align: center; max-width: 1200px">
+          <div class="hook-badge">True Hybrid Division of Labor</div>
+          <h2 style="font-size: 64px; font-weight: 800; margin-bottom: 32px">
+            Sub-100ms Edge Speed + Deep Cloud Reasoning
+          </h2>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px">
+            <div class="glass-card" style="padding: 36px; text-align: left">
+              <div style="font-size: 28px; font-weight: 800; color: var(--emerald); margin-bottom: 12px">⚡ Edge Engine</div>
+              <p style="font-size: 20px; color: var(--muted); line-height: 1.6">
+                Runs locally inside Chrome via Prompt API (Gemini Nano) and Web Speech/Audio heuristics. Sub-2ms lexical analysis, real-time cadence velocity, zero cloud latency, zero privacy loss.
+              </p>
+            </div>
+            <div class="glass-card" style="padding: 36px; text-align: left">
+              <div style="font-size: 28px; font-weight: 800; color: var(--cyan); margin-bottom: 12px">☁️ Firebase AI Logic Cloud</div>
+              <p style="font-size: 20px; color: var(--muted); line-height: 1.6">
+                Evaluates arguments dynamically with Cloud Gemini 2.5 Flash. Predicts tough venture judge inquiries and compiles an Executive Investment Committee Memo upon pitch completion.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scene 4: Outro & Call to Action (56 - 75s) -->
+      <div id="scene-outro" class="clip" data-start="56" data-duration="19" data-track-index="0" style="opacity: 0;">
+        <div class="logo-box" style="width: 80px; height: 80px; font-size: 44px; margin-bottom: 24px">⚡</div>
+        <h2 class="cta-title">
+          Deliver with conviction.<br>
+          <span style="color: var(--amber)">Never lose the room again.</span>
+        </h2>
+        <div class="url-badge">spur-live-9v2y.vercel.app</div>
+        <p style="color: var(--muted); font-size: 20px; margin-top: 24px; font-family: var(--font-mono)">
+          Built for the #BuildHybridAI 2026 Challenge • Apache 2.0 Open Source
+        </p>
+      </div>
+
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // Scene 1: Hook In/Out (0 - 14s)
+      tl.fromTo("#hook-badge", { y: -30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "power3.out" }, 0.5);
+      tl.fromTo("#hook-title", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 1.0, ease: "power3.out" }, 0.8);
+      tl.fromTo("#hook-sub", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 1.0, ease: "power3.out" }, 1.2);
+      tl.to("#scene-hook", { opacity: 0, scale: 0.96, duration: 0.8, ease: "power2.in" }, 13.2);
+
+      // Scene 2: Cockpit In/Out (14 - 38s)
+      tl.fromTo("#scene-cockpit", { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 1.0, ease: "power3.out" }, 14.0);
+      tl.fromTo("#cockpit-card", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 1.0, ease: "power3.out" }, 14.3);
+      tl.fromTo("#battlecard-box", { x: 50, opacity: 0 }, { x: 0, opacity: 1, duration: 0.9, ease: "back.out(1.4)" }, 18.0);
+      tl.to("#scene-cockpit", { opacity: 0, scale: 0.96, duration: 0.8, ease: "power2.in" }, 37.2);
+
+      // Scene 3: Architecture Breakdown (38 - 56s)
+      tl.fromTo("#scene-arch", { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 1.0, ease: "power3.out" }, 38.0);
+      tl.to("#scene-arch", { opacity: 0, scale: 0.96, duration: 0.8, ease: "power2.in" }, 55.2);
+
+      // Scene 4: Outro CTA (56 - 75s)
+      tl.fromTo("#scene-outro", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1.2, ease: "power3.out" }, 56.0);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

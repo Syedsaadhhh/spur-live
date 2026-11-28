@@ -1,0 +1,11 @@
+Never lose the room again. ⚡
+
+Pitching is high-stakes cognitive multitasking: managing pacing, suppressing verbal crutches, monitoring constraints, and anticipating adversarial judge questions.
+
+Spur is the real-time presentation cockpit powered by Firebase AI Logic (#BuildHybridAI):
+- Sub-100ms Edge Speech Telemetry (WPM & Filler detection)
+- Real-Time Adversarial Judge Battlecards via Hybrid Inference (Chrome Gemini Nano & Cloud Gemini 2.5 Flash)
+- Instant Post-Pitch Investment Committee Memo
+
+Try it live: https://spur-live-9v2y.vercel.app/
+Code & Architecture: https://github.com/Syedsaadhhh/spur-live
