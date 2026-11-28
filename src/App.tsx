@@ -247,11 +247,12 @@ export default function App() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           
           {/* Left Column: Live Speech Stream (5 Cols) */}
-          <div className="lg:col-span-5 h-[560px]">
+          <div className="lg:col-span-5 h-[620px]">
             <Teleprompter
               transcript={transcript}
               interimText={interimText}
               isListening={isListening}
+              currentWpm={metrics.wpm}
               onClear={() => {
                 setTranscript('');
                 lastProcessedTranscriptLen.current = 0;
@@ -260,7 +261,7 @@ export default function App() {
           </div>
 
           {/* Right Column: Adversarial Judge Battlecards Feed (7 Cols) */}
-          <div className="lg:col-span-7 h-[560px] rounded-2xl border border-slate-800 bg-slate-900/60 light:border-slate-200 light:bg-white p-5 shadow-sm">
+          <div className="lg:col-span-7 h-[620px] rounded-2xl border border-slate-800 bg-slate-900/60 light:border-slate-200 light:bg-white p-5 shadow-sm flex flex-col">
             <BattlecardsFeed
               battlecards={battlecards}
               isAnalyzing={isAnalyzing}

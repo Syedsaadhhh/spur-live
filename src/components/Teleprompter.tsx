@@ -1,11 +1,14 @@
 import React from 'react';
 import { Mic, MicOff, Volume2, Radio } from 'lucide-react';
+import { AudioWaveform } from './AudioWaveform';
+import { CadenceChart } from './CadenceChart';
 
 interface TeleprompterProps {
   transcript: string;
   interimText: string;
   isListening: boolean;
   onClear: () => void;
+  currentWpm: number;
 }
 
 export const Teleprompter: React.FC<TeleprompterProps> = ({
@@ -13,12 +16,13 @@ export const Teleprompter: React.FC<TeleprompterProps> = ({
   interimText,
   isListening,
   onClear,
+  currentWpm,
 }) => {
   return (
     <div className="flex flex-col h-full rounded-2xl border border-slate-800 bg-slate-900/60 light:border-slate-200 light:bg-white p-5 shadow-sm">
       
       {/* Cockpit Status Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-slate-800 light:border-slate-200 mb-4">
+      <div className="flex items-center justify-between pb-3 border-b border-slate-800 light:border-slate-200 mb-3">
         <div className="flex items-center gap-2.5">
           <div className={`p-2 rounded-xl transition ${isListening ? 'bg-rose-500/10 text-rose-400 border border-rose-500/30 animate-pulse' : 'bg-slate-800 text-slate-400'}`}>
             {isListening ? <Radio className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
@@ -43,8 +47,19 @@ export const Teleprompter: React.FC<TeleprompterProps> = ({
         )}
       </div>
 
+      {/* Dynamic Animated Waveform Strip */}
+      <div className="mb-3 py-1.5 px-2 rounded-xl border border-slate-800/60 bg-slate-950/40 light:bg-slate-100/60 light:border-slate-200 flex items-center justify-between gap-3">
+        <div className="flex-1">
+          <AudioWaveform isActive={isListening} barCount={32} />
+        </div>
+        <div className="shrink-0 flex items-center gap-1.5 text-[10px] font-mono text-emerald-400 px-2 py-1 rounded bg-emerald-500/10 border border-emerald-500/20">
+          <span className={`w-2 h-2 rounded-full ${isListening ? 'bg-emerald-400 animate-ping' : 'bg-slate-600'}`} />
+          <span>{isListening ? 'STREAMING' : 'IDLE'}</span>
+        </div>
+      </div>
+
       {/* Real-Time Transcript Teleprompter Display */}
-      <div className="flex-1 overflow-y-auto min-h-[220px] max-h-[380px] p-4 rounded-xl border border-slate-800/80 bg-slate-950/70 light:bg-slate-50 light:border-slate-200 text-slate-200 light:text-slate-800 leading-relaxed font-medium text-base">
+      <div className="flex-1 overflow-y-auto min-h-[170px] max-h-[260px] p-4 rounded-xl border border-slate-800/80 bg-slate-950/70 light:bg-slate-50 light:border-slate-200 text-slate-200 light:text-slate-800 leading-relaxed font-medium text-base mb-3">
         {transcript || interimText ? (
           <div>
             <span>{transcript}</span>
@@ -55,7 +70,7 @@ export const Teleprompter: React.FC<TeleprompterProps> = ({
             )}
           </div>
         ) : (
-          <div className="h-full flex flex-col items-center justify-center text-center text-slate-500 py-12">
+          <div className="h-full flex flex-col items-center justify-center text-center text-slate-500 py-8">
             <Volume2 className="w-8 h-8 mb-2 stroke-[1.5]" />
             <p className="text-sm">Click "Start Pitch" or "Simulate Pitch" to begin</p>
             <p className="text-xs text-slate-600 mt-1">Spur will transcribe speech and stream real-time objections</p>
@@ -63,14 +78,8 @@ export const Teleprompter: React.FC<TeleprompterProps> = ({
         )}
       </div>
 
-      {/* Bottom Pacing Guide */}
-      <div className="mt-3 flex items-center justify-between text-xs text-slate-400 light:text-slate-500 font-mono">
-        <span>Target: 130–165 WPM</span>
-        <span className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-emerald-400" />
-          <span>Edge Audio Analyzer Active</span>
-        </span>
-      </div>
+      {/* Real-time Cadence Velocity Sparkline */}
+      <CadenceChart wpmHistory={[]} currentWpm={currentWpm} />
 
     </div>
   );
