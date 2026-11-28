@@ -5,7 +5,7 @@ import {
   GoogleAIBackend, 
   InferenceMode 
 } from "firebase/ai";
-import { Battlecard, PitchMemo, TelemetryEvent } from "../types/pitch";
+import { Battlecard, PitchMemo, TelemetryEvent, InferenceSourceType } from "../types/pitch";
 
 // Initialize the Firebase AI Logic SDK with GoogleAIBackend (Gemini Developer API)
 export const ai = getAI(app, { backend: new GoogleAIBackend() });
