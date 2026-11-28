@@ -127,7 +127,7 @@ export default function App() {
 
     // Periodically trigger objection evaluation when a substantial new sentence arrives
     const newText = transcript.slice(lastProcessedTranscriptLen.current).trim();
-    if (newText.length > 55 && !isAnalyzing) {
+    if (newText.length > 35 && !isAnalyzing) {
       lastProcessedTranscriptLen.current = transcript.length;
       handleTriggerInference(newText);
     }
@@ -171,6 +171,7 @@ export default function App() {
       startListening();
     }
     simulateSpeechSnippet((chunk) => {
+      // Direct instant inference on simulation chunk
       handleTriggerInference(chunk);
     });
   };
