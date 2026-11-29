@@ -7,5 +7,5 @@ Spur is the real-time presentation cockpit powered by Firebase AI Logic (#BuildH
 - Real-Time Adversarial Judge Battlecards via Hybrid Inference (Chrome Gemini Nano & Cloud Gemini 2.5 Flash)
 - Instant Post-Pitch Investment Committee Memo
 
-Try it live: https://spur-live-9v2y.vercel.app/
+Try it live: https://spur-live.vercel.app/
 Code & Architecture: https://github.com/Syedsaadhhh/spur-live
