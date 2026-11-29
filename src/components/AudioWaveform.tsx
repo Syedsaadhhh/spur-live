@@ -1,36 +1,37 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 
 interface AudioWaveformProps {
   isActive: boolean;
-  barCount?: number;
+  audioData: Uint8Array;
 }
 
 export const AudioWaveform: React.FC<AudioWaveformProps> = ({
   isActive,
-  barCount = 36,
+  audioData,
 }) => {
-  const bars = Array.from({ length: barCount }, (_, i) => i);
+  // 32 frequency bands rendered with dynamic amplitude
+  const bars = Array.from(audioData.slice(0, 32));
 
   return (
-    <div className="flex items-center justify-center gap-[3px] h-10 w-full px-2 overflow-hidden">
-      {bars.map((i) => {
-        // Generate pseudo-harmonic heights
-        const delay = (i % 12) * 0.08;
-        const baseHeight = 12 + Math.sin(i * 0.4) * 8;
-        
+    <div className="flex items-center justify-center gap-[3px] h-9 w-full px-2 overflow-hidden">
+      {bars.map((amplitude, i) => {
+        // Calculate dynamic height between 4px and 32px based on real microphone input
+        const normalizedHeight = isActive 
+          ? Math.max(4, Math.round((amplitude / 255) * 32))
+          : 4;
+
         return (
           <div
             key={i}
-            className={`w-1 rounded-full transition-all duration-150 ${
+            className={`w-1 rounded-full transition-all duration-75 ${
               isActive
-                ? 'bg-gradient-to-t from-amber-500 via-amber-300 to-emerald-400'
-                : 'bg-slate-700/60 light:bg-slate-300'
+                ? normalizedHeight > 18
+                  ? 'bg-amber-400'
+                  : 'bg-emerald-400'
+                : 'bg-slate-700/50'
             }`}
             style={{
-              height: isActive ? undefined : `${baseHeight}px`,
-              animation: isActive ? `wave-pulse 1.2s ease-in-out infinite alternate` : 'none',
-              animationDelay: `${delay}s`,
-              minHeight: '4px',
+              height: `${normalizedHeight}px`,
             }}
           />
         );

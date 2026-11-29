@@ -1,6 +1,12 @@
 export type InferenceSourceType = 'ON_DEVICE' | 'IN_CLOUD' | 'EDGE_HEURISTIC';
 
-export type ObjectionsCategory = 'DEFENSIBILITY' | 'MARKET_SIZE' | 'BUSINESS_MODEL' | 'UNIT_ECONOMICS' | 'COMPETITION' | 'TECHNICAL_FEASIBILITY';
+export type ObjectionsCategory = 
+  | 'DEFENSIBILITY' 
+  | 'MARKET_SIZE' 
+  | 'BUSINESS_MODEL' 
+  | 'UNIT_ECONOMICS' 
+  | 'COMPETITION' 
+  | 'TECHNICAL_FEASIBILITY';
 
 export type SeverityLevel = 'CRITICAL' | 'ELEVATED' | 'MODERATE';
 
@@ -14,6 +20,17 @@ export interface Battlecard {
   suggestedDefense: string;
   inferenceSource: InferenceSourceType;
   latencyMs: number;
+}
+
+export interface ArgumentDebtItem {
+  id: string;
+  timestamp: number;
+  type: 'UNANSWERED_QUESTION' | 'UNSUBSTANTIATED_CLAIM';
+  phrase: string;
+  detectedQuestion: string;
+  resolved: boolean;
+  resolvedAt?: number;
+  elapsedSec: number;
 }
 
 export interface LiveMetrics {
@@ -32,7 +49,7 @@ export interface PitchMemo {
   id: string;
   sessionId: string;
   createdAt: number;
-  overallScore: number; // 0 - 100
+  overallScore: number;
   pitchTitle: string;
   executiveSummary: string;
   keyStrengths: string[];

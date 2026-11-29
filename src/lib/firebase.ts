@@ -1,6 +1,7 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
 import { getAuth } from "firebase/auth";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
 
 export const firebaseConfig = {
   apiKey: "AIzaSyCAAHIiWPIyarJ0kEHLD6GrLXYEvWhM4SA",
@@ -19,3 +20,20 @@ export const db = getFirestore(app);
 
 // Initialize Firebase Authentication
 export const auth = getAuth(app);
+
+// Initialize Firebase App Check for #BuildHybridAI 2026 compliance
+export function initAppCheck() {
+  if (typeof window === "undefined") return null;
+
+  try {
+    return initializeAppCheck(app, {
+      provider: new ReCaptchaEnterpriseProvider("6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"),
+      isTokenAutoRefreshEnabled: true
+    });
+  } catch (err) {
+    console.warn("App Check initialization:", err);
+    return null;
+  }
+}
+
+export const appCheck = initAppCheck();

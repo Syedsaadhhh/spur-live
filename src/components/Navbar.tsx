@@ -8,7 +8,7 @@ import {
   Cloud, 
   Play, 
   Square, 
-  Sparkles,
+  FileText,
   BarChart3
 } from 'lucide-react';
 import { InferenceSourceType } from '../types/pitch';
@@ -18,7 +18,7 @@ interface NavbarProps {
   setTheme: (t: 'dark' | 'light') => void;
   isLive: boolean;
   onToggleLive: () => void;
-  onRunDemo: () => void;
+  onRunDemo?: () => void;
   onGenerateMemo: () => void;
   onOpenBenchmark: () => void;
   inferenceSource: InferenceSourceType;
@@ -30,7 +30,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   setTheme,
   isLive,
   onToggleLive,
-  onRunDemo,
   onGenerateMemo,
   onOpenBenchmark,
   inferenceSource,
@@ -90,7 +89,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-mono border-emerald-950/40 bg-emerald-950/20 text-emerald-400 light:border-emerald-200 light:bg-emerald-50">
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>App Check Verified</span>
+            <span>App Check Enforced</span>
           </div>
         </div>
 
@@ -105,41 +104,43 @@ export const Navbar: React.FC<NavbarProps> = ({
             <BarChart3 className="w-4 h-4" />
           </button>
 
-          {/* Quick Demo Simulator */}
-          <button
-            onClick={onRunDemo}
-            className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 hover:bg-cyan-500/20"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Simulate Pitch</span>
-          </button>
-
           {/* Toggle Live Mic */}
           <button
             onClick={onToggleLive}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition shadow-lg ${
               isLive
                 ? 'bg-rose-500 hover:bg-rose-600 text-white shadow-rose-500/20 animate-pulse'
-                : 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-amber-500/20'
+                : 'bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold shadow-emerald-500/20'
             }`}
           >
-            {isLive ? <Square className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
-            <span>{isLive ? 'End Session' : 'Start Pitch'}</span>
+            {isLive ? (
+              <>
+                <Square className="w-3.5 h-3.5 fill-current" />
+                <span>Stop Pitch</span>
+              </>
+            ) : (
+              <>
+                <Play className="w-3.5 h-3.5 fill-current" />
+                <span>Start Pitch</span>
+              </>
+            )}
           </button>
 
-          {/* Generate Memo */}
+          {/* Generate Executive Memo Button */}
           <button
             onClick={onGenerateMemo}
-            className="hidden xl:flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold border transition border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 light:border-slate-300 light:bg-slate-200 light:text-slate-800 light:hover:bg-slate-300"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200 light:border-slate-300 light:bg-white light:text-slate-800 light:hover:bg-slate-50"
+            title="Generate Post-Pitch Investment Committee Memo"
           >
-            Executive Memo
+            <FileText className="w-3.5 h-3.5 text-amber-400" />
+            <span className="hidden sm:inline">Executive Memo</span>
           </button>
 
-          {/* Theme Switcher */}
+          {/* Dark / Light Mode Toggle */}
           <button
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-            className="p-2 rounded-lg border text-slate-300 hover:text-white transition border-slate-800 hover:border-slate-700 bg-slate-900/50 light:border-slate-200 light:text-slate-600 light:hover:text-slate-900 light:bg-slate-100"
-            aria-label="Toggle theme"
+            className="p-2 rounded-lg border text-slate-400 hover:text-white transition border-slate-800 hover:border-slate-700 bg-slate-900/50 light:border-slate-200 light:hover:text-slate-900 light:bg-slate-100"
+            title="Toggle theme"
           >
             {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>

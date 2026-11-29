@@ -9,6 +9,8 @@ interface TeleprompterProps {
   isListening: boolean;
   onClear: () => void;
   currentWpm: number;
+  audioData: Uint8Array;
+  volume: number;
 }
 
 export const Teleprompter: React.FC<TeleprompterProps> = ({
@@ -17,6 +19,8 @@ export const Teleprompter: React.FC<TeleprompterProps> = ({
   isListening,
   onClear,
   currentWpm,
+  audioData,
+  volume
 }) => {
   return (
     <div className="flex flex-col h-full rounded-2xl border border-slate-800 bg-slate-900/60 light:border-slate-200 light:bg-white p-5 shadow-sm">
@@ -32,7 +36,7 @@ export const Teleprompter: React.FC<TeleprompterProps> = ({
               Live Speech Stream
             </h2>
             <p className="text-[11px] text-slate-400 light:text-slate-500">
-              {isListening ? 'Streaming audio & evaluating speech cadence' : 'Microphone idle'}
+              {isListening ? `Listening with live audio input (${volume}% mic level)` : 'Microphone idle'}
             </p>
           </div>
         </div>
@@ -47,14 +51,14 @@ export const Teleprompter: React.FC<TeleprompterProps> = ({
         )}
       </div>
 
-      {/* Dynamic Animated Waveform Strip */}
+      {/* Dynamic Real Microphone Waveform Strip */}
       <div className="mb-3 py-1.5 px-2 rounded-xl border border-slate-800/60 bg-slate-950/40 light:bg-slate-100/60 light:border-slate-200 flex items-center justify-between gap-3">
         <div className="flex-1">
-          <AudioWaveform isActive={isListening} barCount={32} />
+          <AudioWaveform isActive={isListening} audioData={audioData} />
         </div>
         <div className="shrink-0 flex items-center gap-1.5 text-[10px] font-mono text-emerald-400 px-2 py-1 rounded bg-emerald-500/10 border border-emerald-500/20">
           <span className={`w-2 h-2 rounded-full ${isListening ? 'bg-emerald-400 animate-ping' : 'bg-slate-600'}`} />
-          <span>{isListening ? 'STREAMING' : 'IDLE'}</span>
+          <span>{isListening ? 'LIVE AUDIO' : 'IDLE'}</span>
         </div>
       </div>
 
@@ -64,16 +68,16 @@ export const Teleprompter: React.FC<TeleprompterProps> = ({
           <div>
             <span>{transcript}</span>
             {interimText && (
-              <span className="text-amber-400/80 italic animate-pulse">
-                {" " + interimText}
+              <span className="text-amber-400/90 italic ml-1">
+                {interimText}
               </span>
             )}
           </div>
         ) : (
           <div className="h-full flex flex-col items-center justify-center text-center text-slate-500 py-8">
             <Volume2 className="w-8 h-8 mb-2 stroke-[1.5]" />
-            <p className="text-sm">Click "Start Pitch" or "Simulate Pitch" to begin</p>
-            <p className="text-xs text-slate-600 mt-1">Spur will transcribe speech and stream real-time objections</p>
+            <p className="text-sm">Click "Start Pitch" to speak</p>
+            <p className="text-xs text-slate-600 mt-1">Real-time speech recognition streams continuously without dropping words</p>
           </div>
         )}
       </div>
