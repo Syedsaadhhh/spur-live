@@ -10,17 +10,17 @@
 Presenting is high-stakes cognitive multitasking: speakers must manage pacing, suppress verbal crutches, monitor time constraints, track core narrative checkpoints, and prepare for adversarial judge inquiries simultaneously.
 
 Spur solves this with a **true Hybrid AI architecture**:
-1. **Edge Engine (Sub-100ms Pacing & Telemetry):** Local client heuristics and Chrome Prompt API (`InferenceMode.PREFER_ON_DEVICE`) continuously analyze speech pace (WPM), track filler word frequencies ("um", "uh", "literally", "like"), monitor delivery variance, and assess slide completion without server latency or personal privacy loss.
-2. **Cloud Reasoning Engine (Firebase AI Logic & Gemini 2.5 Flash):** Evaluates the live presentation argument dynamically to generate **real-time judge objection battlecards, defensibility counters, and an instant Executive Post-Pitch Memo**.
-3. **Hybrid Telemetry HUD:** Transparently exposes inference routing (`ON_DEVICE` vs `IN_CLOUD`), fallback latencies, and system health in real-time.
+1. **Local delivery metrics:** Client heuristics calculate WPM, tracked filler counts, and a delivery-clarity estimate. These calculations are not Gemini Nano inference.
+2. **Firebase AI Logic:** Live battlecards and argument debt use `PREFER_ON_DEVICE` with cloud fallback. Executive memos use cloud Gemini. Every rendered response is validated; live source quotes must appear in the supplied excerpt. Inference requires a configured App Check Enterprise site key and working Firebase AI Logic project.
+3. **Measured telemetry:** Completed responses report SDK routing and elapsed request time. Device capability is not evidence that inference ran on device. Browser speech recognition may use its provider's service independently of AI Logic.
 
 ---
 
 ## 🏗️ Architecture & Stack
-- **AI Core:** Firebase AI Logic (`firebase/ai`), Chrome Prompt API (`LanguageModel`), Google Gemini 2.5 Flash
-- **Cloud Backend:** Firebase App Check, Cloud Firestore (Real-time Session State & Battlecard Ledger), Firebase Auth (Anonymous & Authenticated), Firebase Hosting
+- **AI Core:** Firebase AI Logic (`firebase/ai`) with the stable Gemini 3.5 Flash-Lite model by default; `LanguageModel` availability is probed separately and does not imply that on-device inference ran.
+- **Cloud Backend:** Firebase App Check Enterprise, existing Firestore session/card/memo persistence, anonymous Firebase Auth. Session persistence can be disabled with `VITE_ENABLE_SESSION_SYNC=false` and does not block speech or local metrics.
 - **Frontend / Client:** React 19 + TypeScript + Vite, Tailwind CSS, Lucide Icons, Web Speech API & Web Audio API Analyzers
-- **Safety & Fallback:** Deterministic Fallback Pipeline (`PREFER_ON_DEVICE` -> `IN_CLOUD` auto-routing with fallback simulation telemetry)
+- **Routing and recovery:** SDK hybrid routing, explicit error/empty/retry states, request cancellation and session-generation guards. No canned AI responses or simulated production telemetry.
 
 ---
 
@@ -48,9 +48,20 @@ cd spur-live
 # Install dependencies
 npm install
 
+# Copy .env.example to .env.local and supply the Enterprise site key registered
+# with Firebase App Check for localhost and the intended deployed domains.
+# No real site key is included. Do not use test keys for production.
+
 # Start local development server
 npm run dev
+
+# Unit/component regressions, production build, and intercepted browser journeys
+npm run check
 ```
+
+The browser suite uses installed Chrome, synthetic speech events and intercepted Firebase HTTP responses. It does not demonstrate recognition accuracy, live Nano execution, quota, or real App Check enforcement. Missing App Check configuration is intentionally visible and prevents AI requests. Existing Firestore rules are open demonstration rules; this change does not modify or deploy them.
+
+Current implementation plan, root causes, verification and manual checks: [`FIX_PLAN.md`](./FIX_PLAN.md), [`docs/COMPLETION_2026-11-29.md`](./docs/COMPLETION_2026-11-29.md). The UI uses complete light/dark semantic tokens, metallic blue glass surfaces, native modal dialogs, real cadence history, and reduced-motion support.
 
 ---
 

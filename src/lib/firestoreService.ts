@@ -32,9 +32,8 @@ export async function ensureAuth() {
 /**
  * Creates a new live pitch session in Firestore.
  */
-export async function createSession(title: string = "Live Pitch Session"): Promise<string> {
+export async function createSession(title: string = "Live Pitch Session", sessionId = crypto.randomUUID()): Promise<string> {
   await ensureAuth();
-  const sessionId = "ses_" + Date.now();
   const sessionRef = doc(db, "sessions", sessionId);
   
   const newSession: PitchSession = {

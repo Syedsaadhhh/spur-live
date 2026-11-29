@@ -1,90 +1,34 @@
-import React from 'react';
-import { Mic, MicOff, Volume2, Radio } from 'lucide-react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { ArrowDown, AudioLines, Mic, RotateCcw } from 'lucide-react';
 import { AudioWaveform } from './AudioWaveform';
 import { CadenceChart } from './CadenceChart';
 
 interface TeleprompterProps {
-  transcript: string;
-  interimText: string;
-  isListening: boolean;
-  onClear: () => void;
-  currentWpm: number;
-  audioData: Uint8Array;
-  volume: number;
+  transcript: string; interimText: string; isListening: boolean; status: string; onClear: () => void;
+  currentWpm: number; history: { time: number; wpm: number }[]; audioData: Uint8Array; volume: number;
+  language: string; onLanguageChange: (language: string) => void;
 }
-
-export const Teleprompter: React.FC<TeleprompterProps> = ({
-  transcript,
-  interimText,
-  isListening,
-  onClear,
-  currentWpm,
-  audioData,
-  volume
-}) => {
-  return (
-    <div className="flex flex-col h-full rounded-2xl border border-slate-800 bg-slate-900/60 light:border-slate-200 light:bg-white p-5 shadow-sm">
-      
-      {/* Cockpit Status Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-slate-800 light:border-slate-200 mb-3">
-        <div className="flex items-center gap-2.5">
-          <div className={`p-2 rounded-xl transition ${isListening ? 'bg-rose-500/10 text-rose-400 border border-rose-500/30 animate-pulse' : 'bg-slate-800 text-slate-400'}`}>
-            {isListening ? <Radio className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
-          </div>
-          <div>
-            <h2 className="text-sm font-bold text-white light:text-slate-900 tracking-tight">
-              Live Speech Stream
-            </h2>
-            <p className="text-[11px] text-slate-400 light:text-slate-500">
-              {isListening ? `Listening with live audio input (${volume}% mic level)` : 'Microphone idle'}
-            </p>
-          </div>
-        </div>
-
-        {transcript && (
-          <button
-            onClick={onClear}
-            className="text-[11px] font-mono px-2.5 py-1 rounded text-slate-400 hover:text-white border border-slate-800 hover:border-slate-700 bg-slate-800/40 light:border-slate-200 light:hover:text-slate-900"
-          >
-            Clear Stream
-          </button>
-        )}
-      </div>
-
-      {/* Dynamic Real Microphone Waveform Strip */}
-      <div className="mb-3 py-1.5 px-2 rounded-xl border border-slate-800/60 bg-slate-950/40 light:bg-slate-100/60 light:border-slate-200 flex items-center justify-between gap-3">
-        <div className="flex-1">
-          <AudioWaveform isActive={isListening} audioData={audioData} />
-        </div>
-        <div className="shrink-0 flex items-center gap-1.5 text-[10px] font-mono text-emerald-400 px-2 py-1 rounded bg-emerald-500/10 border border-emerald-500/20">
-          <span className={`w-2 h-2 rounded-full ${isListening ? 'bg-emerald-400 animate-ping' : 'bg-slate-600'}`} />
-          <span>{isListening ? 'LIVE AUDIO' : 'IDLE'}</span>
-        </div>
-      </div>
-
-      {/* Real-Time Transcript Teleprompter Display */}
-      <div className="flex-1 overflow-y-auto min-h-[170px] max-h-[260px] p-4 rounded-xl border border-slate-800/80 bg-slate-950/70 light:bg-slate-50 light:border-slate-200 text-slate-200 light:text-slate-800 leading-relaxed font-medium text-base mb-3">
-        {transcript || interimText ? (
-          <div>
-            <span>{transcript}</span>
-            {interimText && (
-              <span className="text-amber-400/90 italic ml-1">
-                {interimText}
-              </span>
-            )}
-          </div>
-        ) : (
-          <div className="h-full flex flex-col items-center justify-center text-center text-slate-500 py-8">
-            <Volume2 className="w-8 h-8 mb-2 stroke-[1.5]" />
-            <p className="text-sm">Click "Start Pitch" to speak</p>
-            <p className="text-xs text-slate-600 mt-1">Real-time speech recognition streams continuously without dropping words</p>
-          </div>
-        )}
-      </div>
-
-      {/* Real-time Cadence Velocity Sparkline */}
-      <CadenceChart wpmHistory={[]} currentWpm={currentWpm} />
-
-    </div>
-  );
-};
+export function Teleprompter({ transcript, interimText, isListening, status, onClear, currentWpm, history, audioData, volume, language, onLanguageChange }: TeleprompterProps) {
+  const scroll = useRef<HTMLDivElement>(null);
+  const follow = useRef(true);
+  const [following, setFollowing] = useState(true);
+  useLayoutEffect(() => {
+    if (!transcript && !interimText) { follow.current = true; setFollowing(true); }
+    if (follow.current && scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight;
+  }, [transcript, interimText]);
+  const settledWords = transcript ? transcript.split(/\s+/) : [];
+  const provisionalWords = interimText ? interimText.split(/\s+/) : [];
+  return <section className="glass-panel speech-panel" aria-labelledby="speech-title">
+    <header className="panel-heading"><div className="panel-heading-text"><span className="panel-icon"><AudioLines size={19} /></span><div><h2 id="speech-title">Live Speech Stream</h2><p>Less in your head. More in the moment.</p></div></div><button className="button button-quiet clear-button" onClick={onClear}><RotateCcw size={14} />Clear Stream</button></header>
+    <div className="audio-strip"><div className="audio-status"><span className={`status-dot ${isListening ? 'live' : ''}`} /><span>{status === 'starting' ? 'Opening microphone' : status === 'reconnecting' ? 'Reconnecting speech' : isListening ? 'Listening live' : status === 'stopping' ? 'Settling final words' : 'Ready when you are'}</span></div><AudioWaveform isActive={isListening} audioData={audioData} /><span className="mono caption">{volume}%</span></div>
+    <div className="transcript-wrap"><div className="transcript" ref={scroll} role="region" aria-label="Live transcript" tabIndex={0} onScroll={() => {
+      const el = scroll.current; if (!el) return;
+      follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48; setFollowing(follow.current);
+    }}>
+      {settledWords.length || provisionalWords.length ? <p>{[...settledWords, ...provisionalWords].map((word, index) => <span key={index} className={`transcript-word ${index >= settledWords.length ? 'interim-word' : ''}`}>{word}{' '}</span>)}{isListening && <span className="typing-caret" aria-hidden="true" />}</p> : <div className="speech-empty"><div className="empty-orbit"><Mic size={28} /></div><h3>Your next great pitch<br />starts with a word.</h3><p>Tap <strong>Start Pitch</strong> and speak naturally.<br />Your words will appear here as you go.</p><span className="badge">LIVE TRANSCRIPTION</span></div>}
+    </div>{!following && <button className="button follow-button" onClick={() => { follow.current = true; setFollowing(true); if (scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight; }}><ArrowDown size={14} />Follow live words</button>}</div>
+    <div className="transcript-footer"><span className="caption">{transcript ? `${settledWords.length} settled words` : 'Interim words settle as recognition completes.'}</span><label className="language-select">Speech language<select aria-label="Speech language" value={language} disabled={status !== 'idle'} onChange={event => onLanguageChange(event.target.value)}><option value="en-US">English · US</option><option value="en-GB">English · UK</option><option value="en-IN">English · India</option><option value="en-PK">English · Pakistan</option></select></label></div>
+    <CadenceChart wpmHistory={history} currentWpm={currentWpm} />
+    <p className="caption speech-disclosure">Recognition may use your browser’s speech service. Review important names and numbers.</p>
+  </section>;
+}
